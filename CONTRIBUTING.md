@@ -12,10 +12,9 @@ Keep each change focused. Avoid unrelated formatting and dependency updates.
 
 ## Prepare a checkout
 
-Install JDK 21 and Maven. The compiler target is declared in `pom.xml`.
+Use JDK 21 or later and Maven. CI uses JDK 27 and targets Java 21.
 
 Run the commands below from the repository root unless a command names another directory.
-On Windows, use `gradlew.bat` in place of `./gradlew` for Gradle commands.
 
 ## Repository layout
 

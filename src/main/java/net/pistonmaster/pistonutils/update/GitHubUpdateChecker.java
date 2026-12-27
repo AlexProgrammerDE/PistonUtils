@@ -2,6 +2,7 @@ package net.pistonmaster.pistonutils.update;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -19,7 +20,6 @@ public class GitHubUpdateChecker {
         con.setRequestProperty("User-Agent", "PistonUtils");
         con.setConnectTimeout(5000);
         con.setReadTimeout(5000);
-        con.setDoOutput(true);
 
         try (InputStream is = con.getInputStream();
              InputStreamReader isr = new InputStreamReader(is, StandardCharsets.UTF_8)) {
@@ -30,11 +30,16 @@ public class GitHubUpdateChecker {
             }
 
             var tagName = response.get("tag_name");
-            if (tagName == null) {
+            if (tagName == null || !tagName.isJsonPrimitive() || !tagName.getAsJsonPrimitive().isString()) {
                 throw new IOException("Failed to get tag name from response");
             }
 
-            return SemanticVersion.fromString(tagName.getAsString());
+            return SemanticVersion.tryParse(tagName.getAsString())
+                    .orElseThrow(() -> new IOException("Unsupported GitHub release tag"));
+        } catch (JsonParseException e) {
+            throw new IOException("Invalid GitHub release response", e);
+        } finally {
+            con.disconnect();
         }
     }
 }
